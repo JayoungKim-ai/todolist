@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TodayFlow — 오늘의 할 일</title>
+    <!-- Pretendard Variable (CDN) -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <p class="visually-hidden">오늘의 흐름을 정리해보세요.</p>
+      <div class="app-header-row">
+        <h1 class="app-title">TodayFlow</h1>
+        <time class="app-date" id="today-date" datetime=""></time>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- 요약 카드 -->
+      <section class="card summary-card" aria-labelledby="summary-heading">
+        <p class="summary-quote" id="summary-heading">오늘도 하나씩 해내볼까요?</p>
+        <div class="summary-stats">
+          <div class="summary-stat">
+            <span class="summary-label">오늘 할 일</span>
+            <span class="summary-value" id="summary-today-total">0</span>
+          </div>
+          <div class="summary-stat">
+            <span class="summary-label">완료</span>
+            <span class="summary-value" id="summary-today-done">0</span>
+          </div>
+          <div class="summary-stat">
+            <span class="summary-label">완료율</span>
+            <span class="summary-value" id="summary-percent">0%</span>
+          </div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="오늘 할 일 완료 진행률">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </section>
+
+      <!-- 입력 카드 -->
+      <section class="card form-card" aria-labelledby="form-heading">
+        <h2 class="visually-hidden" id="form-heading">할 일 추가</h2>
+        <div class="form-row">
+          <label for="todo-input" class="field-label">할 일</label>
+          <input type="text" id="todo-input" class="todo-input" placeholder="무엇을 하실 건가요?" autocomplete="off" />
+        </div>
+        <div class="form-row">
+          <label for="due-date-input" class="field-label">마감기한</label>
+          <input type="date" id="due-date-input" class="todo-input todo-input-date" />
+          <span class="field-hint">비워 두면 마감기한 없이 저장됩니다.</span>
+        </div>
+        <div class="form-row form-row-inline">
+          <div class="form-field">
+            <label for="category-select" class="field-label">카테고리</label>
+            <select id="category-select" class="select-input">
+              <option value="업무">업무</option>
+              <option value="공부">공부</option>
+              <option value="콘텐츠">콘텐츠</option>
+              <option value="건강">건강</option>
+              <option value="개인">개인</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="priority-select" class="field-label">중요도</label>
+            <select id="priority-select" class="select-input">
+              <option value="높음">높음</option>
+              <option value="보통" selected>보통</option>
+              <option value="낮음">낮음</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row form-row-checkbox">
+          <input type="checkbox" id="is-today-checkbox" class="checkbox-input" checked />
+          <label for="is-today-checkbox">오늘 할 일로 표시</label>
+        </div>
+        <button type="button" class="btn btn-primary" id="add-btn">추가</button>
+      </section>
+
+      <!-- 필터 탭 -->
+      <nav class="filter-tabs" aria-label="할 일 필터">
+        <button type="button" class="tab-btn is-active" data-filter="today" aria-pressed="true">오늘 할 일</button>
+        <button type="button" class="tab-btn" data-filter="all" aria-pressed="false">전체 할 일</button>
+        <button type="button" class="tab-btn" data-filter="completed" aria-pressed="false">완료한 일</button>
+      </nav>
+
+      <!-- 할 일 목록 -->
+      <section class="card list-card" aria-labelledby="list-heading">
+        <h2 class="visually-hidden" id="list-heading">할 일 목록</h2>
+        <p class="empty-message" id="empty-message" hidden></p>
+        <ul class="todo-list" id="todo-list"></ul>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p class="footer-name">Jayoung Kim</p>
+      <p class="footer-email">
+        <a href="mailto:chopin9596@naver.com">chopin9596@naver.com</a>
+      </p>
+      <p class="footer-stack-title">기술 스택</p>
+      <ul class="footer-stack">
+        <li><span class="footer-stack-chip">HTML5</span></li>
+        <li><span class="footer-stack-chip">CSS3</span></li>
+        <li><span class="footer-stack-chip">Vanilla JavaScript</span></li>
+        <li><span class="footer-stack-chip">Web Storage API</span></li>
+      </ul>
+    </footer>
+
+    <!-- 수정 모달 -->
+    <div id="edit-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="edit-modal-heading">
+      <div class="modal-backdrop" tabindex="-1" aria-hidden="true"></div>
+      <div class="modal-panel card">
+        <h3 id="edit-modal-heading" class="modal-title">할 일 수정</h3>
+        <div class="form-row">
+          <label for="edit-title" class="field-label">할 일</label>
+          <input type="text" id="edit-title" class="todo-input" autocomplete="off" />
+          <span class="field-hint">제목은 비울 수 없습니다. 목록 통째 삭제는 삭제 버튼으로 하세요.</span>
+        </div>
+        <div class="form-row">
+          <label for="edit-due" class="field-label">마감기한</label>
+          <input type="date" id="edit-due" class="todo-input todo-input-date" />
+          <button type="button" class="btn btn-ghost-clear" id="edit-clear-due">마감기한 삭제</button>
+          <span class="field-hint">달력 비우거나 위 버튼으로 마감기한 없음으로 만들 수 있습니다.</span>
+        </div>
+        <div class="form-row form-row-inline">
+          <div class="form-field">
+            <label for="edit-category" class="field-label">카테고리</label>
+            <select id="edit-category" class="select-input">
+              <option value="">(없음)</option>
+              <option value="업무">업무</option>
+              <option value="공부">공부</option>
+              <option value="콘텐츠">콘텐츠</option>
+              <option value="건강">건강</option>
+              <option value="개인">개인</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="edit-priority" class="field-label">중요도</label>
+            <select id="edit-priority" class="select-input">
+              <option value="">(없음)</option>
+              <option value="높음">높음</option>
+              <option value="보통">보통</option>
+              <option value="낮음">낮음</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="edit-cancel-btn">취소</button>
+          <button type="button" class="btn btn-primary" id="edit-save-btn">저장</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
