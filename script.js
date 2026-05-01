@@ -331,6 +331,8 @@ function renderTodos() {
     if (todo.priority === "높음") itemClass += " is-priority-high";
     li.className = itemClass;
     li.dataset.id = String(todo.id);
+    if (todo.priority === "높음") li.setAttribute("data-prio-high", "true");
+    else li.removeAttribute("data-prio-high");
 
     const check = document.createElement("input");
     check.type = "checkbox";

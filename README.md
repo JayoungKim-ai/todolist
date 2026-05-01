@@ -25,7 +25,7 @@
 | 저장소 | Web Storage API (`localStorage`) |
 | 폰트 | Pretendard Variable (jsDelivr CDN) |
 
-디자인은 **웜 톤(Claude 제품류에 가까운 크림·테라코타 포인트)** 으로 맞춰 두었으며, 변경은 주로 [`style.css`](style.css)의 `:root` 변수만 조정하면 됩니다.
+디자인은 **종이 크림 톤 배경 + 할 일마다 카드 + 머스타드 계열 액센트**입니다. 강조는 [`style.css`](style.css)의 `--color-accent`, `--color-accent-tint`(알파 조절) 로 조정할 수 있습니다.
 
 ## 프로젝트 구조
 
